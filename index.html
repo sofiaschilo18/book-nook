@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Marginalia.</title>
+
+  <!-- Google Fonts: Cormorant Garamond & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAF8F5',
+            ivory: '#FFFFFF',
+            linen: '#F5F2EC',
+            forest: '#242E28',
+            forestdeep: '#1B231E',
+            parchment: '#F2ECE2',
+            sand: '#D4BFA3',
+            stone: '#E2DCD2',
+            charcoal: '#23211F',
+            taupe: '#6A645D',
+            emily: '#8C524B',
+            sofia: '#4A6356',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #FAF8F5;
+      color: #23211F;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Minimal editorial link underline */
+    .editorial-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding-bottom: 2px;
+      border-bottom: 1px solid currentColor;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .editorial-link:hover {
+      opacity: 0.72;
+    }
+    .editorial-link .arrow-glyph {
+      display: inline-block;
+      transition: transform 0.22s ease;
+    }
+    .editorial-link:hover .arrow-glyph {
+      transform: translateX(3px);
+    }
+
+    /* Tactile minimalist clothbound book cover */
+    .cloth-cover {
+      position: relative;
+      box-shadow: inset 3px 0 6px rgba(0, 0, 0, 0.18), inset -1px 0 2px rgba(255, 255, 255, 0.08);
+      transition: transform 0.28s ease;
+    }
+    .book-card:hover .cloth-cover {
+      transform: translateY(-3px);
+    }
+
+    /* Smooth modal entrance */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade {
+      animation: fadeUp 0.22s ease-out forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF8F5; }
+    ::-webkit-scrollbar-thumb { background: #D8D1C5; }
+    ::-webkit-scrollbar-thumb:hover { background: #242E28; }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-alabaster text-charcoal">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header id="site-header" class="sticky top-0 z-30 bg-alabaster/95 backdrop-blur-sm transition-colors duration-200 border-b border-transparent">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 h-20 flex items-center justify-between gap-4">
+      <!-- Left: Brand Wordmark -->
+      <button onclick="switchView('home')" class="text-left focus:outline-none group">
+        <span id="nav-brand" class="font-serif italic text-3xl sm:text-[34px] font-medium tracking-tight text-forest leading-none block">
+          The Marginalia.
+        </span>
+      </button>
+
+      <!-- Center: Clean Nav Links (Desktop) -->
+      <nav class="hidden md:flex items-center gap-8 text-[13px] tracking-wide">
+        <button data-nav="home" onclick="switchView('home')" class="nav-item transition-colors">Home</button>
+        <button data-nav="emily" onclick="switchView('emily')" class="nav-item transition-colors">Emily</button>
+        <button data-nav="sofia" onclick="switchView('sofia')" class="nav-item transition-colors">Sofia</button>
+      <!-- Right: Minimalist Italic Action Link + Live Sync Indicator -->
+      <div class="hidden md:flex items-center gap-6">
+        <div id="sync-status" class="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-taupe" title="Cloud Sync Status">
+          <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-sand"></span>
+          <span id="sync-label">Syncing...</span>
+        </div>
+        <button onclick="openCustomizeModal()" class="text-[11px] uppercase tracking-[0.16em] text-taupe hover:text-charcoal transition">
+          Customize
+        </button>
+        <button onclick="openEditor()" class="editorial-link font-serif italic text-lg text-charcoal">
+          Write a Review <span class="arrow-glyph">&rarr;</span>
+        </button>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button onclick="toggleMobileMenu()" id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden text-xs uppercase tracking-[0.16em] font-medium text-charcoal border border-stone px-3.5 py-2">
+        Menu
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden md:hidden bg-alabaster border-t border-stone px-5 py-6 space-y-4">
+      <div class="flex flex-col space-y-3 text-base">
+        <button data-nav="home" onclick="switchView('home'); toggleMobileMenu(false)" class="nav-item-mobile text-left py-1 border-b border-stone/60">Home</button>
+        <button data-nav="emily" onclick="switchView('emily'); toggleMobileMenu(false)" class="nav-item-mobile text-left py-1 border-b border-stone/60">Emily</button>
+        <button data-nav="sofia" onclick="switchView('sofia'); toggleMobileMenu(false)" class="nav-item-mobile text-left py-1 border-b border-stone/60">Sofia</button>
+        <button data-nav="reviews" onclick="switchView('reviews'); toggleMobileMenu(false)" class="nav-item-mobile text-left py-1 border-b border-stone/60">Reviews</button>
+        <button data-nav="bookshelf" onclick="switchView('bookshelf'); toggleMobileMenu(false)" class="nav-item-mobile text-left py-1 border-b border-stone/60">Bookshelf</button>
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <button onclick="openCustomizeModal(); toggleMobileMenu(false)" class="text-xs uppercase tracking-[0.15em] text-taupe">Customize</button>
+        <button onclick="openEditor(); toggleMobileMenu(false)" class="editorial-link font-serif italic text-lg text-charcoal">
+          Write a Review <span class="arrow-glyph">&rarr;</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="flex-1 w-full">
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="w-full">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 pt-2 pb-16 space-y-20">
+
+        <!-- 1. Editorial Split-Stack Hero -->
+        <div class="w-full">
+          <!-- Full-width horizontal hero photograph -->
+          <div class="w-full h-[320px] sm:h-[420px] lg:h-[480px] overflow-hidden bg-forest relative">
+            <img
+              src="https://images.unsplash.com/photo-1495446815901-a7297e633e8d?auto=format&fit=crop&w=1600&q=80"
+              alt="Open books on a warm wooden reading table"
+              class="w-full h-full object-cover object-center"
+              onerror="this.style.display='none';"
+            />
+            <div class="absolute inset-0 bg-forest/10 pointer-events-none"></div>
+          </div>
+
+          <!-- Flush Deep Slate Forest Horizontal Band -->
+          <div class="w-full bg-forest text-parchment px-6 sm:px-12 lg:px-16 py-10 sm:py-14">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              <div class="lg:col-span-7">
+                <h1 id="hero-headline" class="font-serif italic text-4xl sm:text-5xl lg:text-[62px] font-normal leading-[1.08] tracking-tight text-sand">
+                  Every Book Feels<br />Like Home.
+                </h1>
+              </div>
+              <div class="lg:col-span-5 space-y-6">
+                <p id="hero-subtitle" class="text-sm sm:text-[15px] leading-relaxed text-parchment/85 font-light max-w-md">
+                  Quiet notes, honest reviews, and slow reads shared between Emily and Sofia.
+                </p>
+                <button onclick="switchView('reviews')" class="inline-flex items-center gap-3 px-6 py-3 border border-sand/60 text-sand font-serif italic text-lg hover:bg-sand hover:text-forest transition-colors rounded-[2px]">
+                  Explore Reviews <span class="font-sans text-sm not-italic">&rarr;</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Dual Author Columns ("Our Corners") -->
+        <div class="space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-stone pb-4 gap-2">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.18em] text-taupe mb-1">Our Corners</p>
+              <h2 class="font-serif text-3xl sm:text-4xl font-normal text-charcoal">Two Reading Desks</h2>
+            </div>
+            <p class="text-xs text-taupe">Curated notes from each of our personal libraries.</p>
+          </div>
+
+          <div id="home-corners-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+        </div>
+
+        <!-- 3. On Our Nightstands -->
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-stone pb-4 gap-2">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.18em] text-taupe mb-1">Currently Reading</p>
+              <h2 class="font-serif text-3xl font-normal text-charcoal">On Our Nightstands</h2>
+            </div>
+            <button onclick="switchView('bookshelf')" class="editorial-link font-serif italic text-base text-charcoal self-start sm:self-auto">
+              Full Bookshelf <span class="arrow-glyph">&rarr;</span>
+            </button>
+          </div>
+
+          <div id="home-nightstands-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </div>
+
+        <!-- 4. Fresh from the Journal -->
+        <div class="space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-stone pb-4 gap-2">
+            <div>
+              <p class="text-[11px] uppercase tracking-[0.18em] text-taupe mb-1">Recent Entries</p>
+              <h2 class="font-serif text-3xl sm:text-4xl font-normal text-charcoal">Fresh from the Journal</h2>
+            </div>
+            <button onclick="switchView('reviews')" class="editorial-link font-serif italic text-base text-charcoal self-start sm:self-auto">
+              View Archive <span class="arrow-glyph">&rarr;</span>
+            </button>
+          </div>
+
+          <div id="home-latest-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+        </div>
+
+        <!-- 5. Quiet Snapshot (Minimal Hairline Stats Strip) -->
+        <div class="border-t border-b border-stone py-8">
+          <div id="home-snapshot" class="grid grid-cols-2 lg:grid-cols-4 gap-8"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2 & 3: DEDICATED AUTHOR SECTION ==================== -->
+    <section id="view-author" class="hidden max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-10 sm:py-14 space-y-12">
+      <div id="author-header"></div>
+
+      <!-- Author Filters Bar -->
+      <div class="border-t border-b border-stone py-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <input
+            id="author-search"
+            type="text"
+            oninput="renderAuthorGrid()"
+            placeholder="Search titles, authors, or notes..."
+            class="w-full md:max-w-sm bg-transparent border border-stone px-4 py-2 text-sm text-charcoal placeholder-taupe/70 focus:outline-none focus:border-forest rounded-[2px]"
+          />
+
+          <div class="flex flex-wrap items-center gap-3">
+            <select id="author-status-filter" onchange="renderAuthorGrid()" class="bg-transparent border border-stone px-3.5 py-2 text-xs uppercase tracking-wider text-charcoal focus:outline-none focus:border-forest rounded-[2px] cursor-pointer">
+              <option value="All">Status: All</option>
+              <option value="Finished">Finished</option>
+              <option value="Currently Reading">Currently Reading</option>
+              <option value="Want to Read">Want to Read</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="author-genre-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1"></div>
+      </div>
+
+      <div id="author-posts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+
+    <!-- ==================== VIEW 4: ALL REVIEWS ARCHIVE ==================== -->
+    <section id="view-reviews" class="hidden max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-10 sm:py-14 space-y-10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-stone pb-6 gap-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.18em] text-taupe mb-1">Shared Archive</p>
+          <h1 class="font-serif italic text-4xl sm:text-5xl font-normal text-forest">All Reviews</h1>
+        </div>
+        <button onclick="openEditor()" class="editorial-link font-serif italic text-lg text-charcoal self-start sm:self-auto">
+          Write a Review <span class="arrow-glyph">&rarr;</span>
+        </button>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="space-y-4 border-b border-stone pb-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <input
+            id="archive-search"
+            type="text"
+            oninput="renderArchive()"
+            placeholder="Search title, author, tags, or review..."
+            class="w-full lg:max-w-md bg-transparent border border-stone px-4 py-2.5 text-sm text-charcoal placeholder-taupe/70 focus:outline-none focus:border-forest rounded-[2px]"
+          />
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Author Filter -->
+            <div class="inline-flex border border-stone rounded-[2px] text-[11px] uppercase tracking-[0.14em]">
+              <button data-author="All" onclick="setArchiveAuthor('All')" class="archive-author-btn px-3.5 py-2 transition">All</button>
+              <button data-author="Emily" onclick="setArchiveAuthor('Emily')" class="archive-author-btn px-3.5 py-2 border-l border-stone transition">Emily</button>
+              <button data-author="Sofia" onclick="setArchiveAuthor('Sofia')" class="archive-author-btn px-3.5 py-2 border-l border-stone transition">Sofia</button>
+            </div>
+
+            <select id="archive-status" onchange="renderArchive()" class="bg-transparent border border-stone px-3.5 py-2 text-xs uppercase tracking-wider text-charcoal focus:outline-none focus:border-forest rounded-[2px] cursor-pointer">
+              <option value="All">Status: All</option>
+              <option value="Finished">Finished</option>
+              <option value="Currently Reading">Currently Reading</option>
+              <option value="Want to Read">Want to Read</option>
+            </select>
+
+            <select id="archive-sort" onchange="renderArchive()" class="bg-transparent border border-stone px-3.5 py-2 text-xs uppercase tracking-wider text-charcoal focus:outline-none focus:border-forest rounded-[2px] cursor-pointer">
+              <option value="newest">Sort: Newest</option>
+              <option value="highest">Sort: Highest Rated</option>
+              <option value="title">Sort: Title A–Z</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="archive-genre-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+      </div>
+
+      <div class="flex items-center justify-between text-xs text-taupe">
+        <span id="archive-count"></span>
+        <button onclick="resetArchiveFilters()" class="underline hover:text-charcoal transition">Reset filters</button>
+      </div>
+
+      <div id="archive-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+
+    <!-- ==================== VIEW 5: BOOKSHELF & STATS ==================== -->
+    <section id="view-bookshelf" class="hidden max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-10 sm:py-14 space-y-12">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b border-stone pb-6 gap-4">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.18em] text-taupe mb-1">Reading Ledger</p>
+          <h1 class="font-serif italic text-4xl sm:text-5xl font-normal text-forest">Bookshelf &amp; Stats</h1>
+        </div>
+        <button onclick="openEditor()" class="editorial-link font-serif italic text-lg text-charcoal self-start sm:self-auto">
+          Add a Book <span class="arrow-glyph">&rarr;</span>
+        </button>
+      </div>
+
+      <!-- KPI Row -->
+      <div id="bookshelf-kpis" class="grid grid-cols-2 lg:grid-cols-4 border border-stone divide-y lg:divide-y-0 lg:divide-x divide-stone bg-ivory"></div>
+
+      <!-- Progress Bars Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div class="border border-stone bg-ivory p-6 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-serif text-2xl font-normal text-charcoal">Yearly Reading Goal</h3>
+            <button onclick="openCustomizeModal()" class="text-[11px] uppercase tracking-[0.14em] text-taupe underline hover:text-charcoal">Edit</button>
+          </div>
+          <div id="bookshelf-goal"></div>
+        </div>
+
+        <div class="border border-stone bg-ivory p-6 sm:p-7 space-y-5">
+          <h3 class="font-serif text-2xl font-normal text-charcoal">Emily &amp; Sofia</h3>
+          <div id="bookshelf-compare" class="space-y-4"></div>
+        </div>
+
+        <div class="border border-stone bg-ivory p-6 sm:p-7 space-y-5">
+          <h3 class="font-serif text-2xl font-normal text-charcoal">Genre Distribution</h3>
+          <div id="bookshelf-genres" class="space-y-3.5"></div>
+        </div>
+      </div>
+
+      <!-- Shelves -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-stone pb-3">
+            <h3 class="font-serif text-2xl font-normal text-charcoal">Currently Reading</h3>
+            <span id="shelf-reading-count" class="text-[11px] uppercase tracking-widest text-taupe"></span>
+          </div>
+          <div id="shelf-reading-list" class="space-y-4"></div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-stone pb-3">
+            <h3 class="font-serif text-2xl font-normal text-charcoal">Want to Read</h3>
+            <span id="shelf-tbr-count" class="text-[11px] uppercase tracking-widest text-taupe"></span>
+          </div>
+          <div id="shelf-tbr-list" class="space-y-4"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-auto border-t border-stone bg-linen/60">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <span id="footer-brand" class="font-serif italic text-2xl text-forest">The Marginalia.</span>
+        <p id="footer-tagline" class="text-xs text-taupe mt-1">A quiet shared journal by Emily &amp; Sofia.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-6 text-[11px] uppercase tracking-[0.15em] text-taupe">
+        <button onclick="switchView('emily')" class="hover:text-emily transition">Emily</button>
+        <button onclick="switchView('sofia')" class="hover:text-sofia transition">Sofia</button>
+        <button onclick="switchView('reviews')" class="hover:text-charcoal transition">Archive</button>
+        <button onclick="openCustomizeModal()" class="hover:text-charcoal transition">Customize &amp; Backup</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODAL: FULL READER ==================== -->
+  <div id="reader-modal" class="fixed inset-0 z-50 hidden bg-forestdeep/65 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div class="bg-alabaster border border-stone max-w-4xl w-full max-h-[92vh] overflow-y-auto animate-fade relative">
+      <div class="sticky top-0 z-10 bg-alabaster/95 backdrop-blur border-b border-stone px-6 sm:px-8 py-4 flex items-center justify-between">
+        <span class="text-[11px] uppercase tracking-[0.18em] text-taupe">Journal Entry</span>
+        <button onclick="closeReader()" class="text-xs uppercase tracking-[0.15em] text-charcoal hover:opacity-60 transition">Close &times;</button>
+      </div>
+      <div id="reader-body" class="p-6 sm:p-10"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: REVIEW EDITOR ==================== -->
+  <div id="editor-modal" class="fixed inset-0 z-50 hidden bg-forestdeep/65 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div class="bg-alabaster border border-stone max-w-4xl w-full max-h-[92vh] overflow-y-auto animate-fade">
+      <div class="sticky top-0 z-10 bg-alabaster/95 backdrop-blur border-b border-stone px-6 sm:px-8 py-4 flex items-center justify-between">
+        <h2 id="editor-heading" class="font-serif italic text-2xl text-forest">Write a Review</h2>
+        <button onclick="closeEditor()" class="text-xs uppercase tracking-[0.15em] text-charcoal hover:opacity-60 transition">Close &times;</button>
+      </div>
+
+      <form id="review-form" onsubmit="saveReview(event)" class="p-6 sm:p-8 space-y-6">
+        <input type="hidden" id="edit-id" />
+
+        <!-- Author Selector -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between border border-stone bg-ivory p-4 gap-3">
+          <span class="text-[11px] uppercase tracking-[0.16em] text-taupe font-medium">Review Author</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="pick-author-Emily" onclick="setEditorAuthor('Emily')" class="px-5 py-2 border text-xs uppercase tracking-[0.14em] transition rounded-[2px]">Emily</button>
+            <button type="button" id="pick-author-Sofia" onclick="setEditorAuthor('Sofia')" class="px-5 py-2 border text-xs uppercase tracking-[0.14em] transition rounded-[2px]">Sofia</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Cover Preview Column -->
+          <div class="space-y-4">
+            <label class="block text-[11px] uppercase tracking-[0.15em] text-taupe">Cover Preview</label>
+            <div id="editor-cover-preview" class="aspect-[2/3] w-full max-w-[180px]"></div>
+            <div>
+              <label class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-2">Cloth Color</label>
+              <div id="editor-cloth-picker" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div>
+              <label for="f-cover-url" class="block text-[11px] uppercase tracking-[0.12em] text-taupe mb-1">Cover Image URL (Optional)</label>
+              <input id="f-cover-url" type="url" oninput="updateEditorPreview()" placeholder="https://..." class="w-full bg-ivory border border-stone px-3 py-2 text-xs text-charcoal focus:outline-none focus:border-forest rounded-[2px]" />
+            </div>
+          </div>
+
+          <!-- Fields Column -->
+          <div class="md:col-span-2 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="f-title" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Book Title *</label>
+                <input id="f-title" type="text" required oninput="updateEditorPreview()" placeholder="e.g., Piranesi" class="w-full bg-ivory border border-stone px-3.5 py-2.5 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]" />
+              </div>
+              <div>
+                <label for="f-author" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Book Author *</label>
+                <input id="f-author" type="text" required oninput="updateEditorPreview()" placeholder="e.g., Susanna Clarke" class="w-full bg-ivory border border-stone px-3.5 py-2.5 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="f-genre" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Genre</label>
+                <select id="f-genre" onchange="updateEditorPreview()" class="w-full bg-ivory border border-stone px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]">
+                  <option>Literary Fiction</option>
+                  <option>Cozy Fantasy</option>
+                  <option>Romance</option>
+                  <option>Classics</option>
+                  <option>Mystery</option>
+                  <option>Memoir</option>
+                  <option>Essays</option>
+                  <option>Non-Fiction</option>
+                </select>
+              </div>
+              <div>
+                <label for="f-status" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Status</label>
+                <select id="f-status" class="w-full bg-ivory border border-stone px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]">
+                  <option value="Finished">Finished</option>
+                  <option value="Currently Reading">Currently Reading</option>
+                  <option value="Want to Read">Want to Read</option>
+                </select>
+              </div>
+              <div>
+                <label for="f-rating" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Rating (0.5 – 5)</label>
+                <select id="f-rating" class="w-full bg-ivory border border-stone px-3 py-2.5 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]">
+                  <option value="0">Unrated</option>
+                  <option value="5">5.0 / 5</option>
+                  <option value="4.5">4.5 / 5</option>
+                  <option value="4">4.0 / 5</option>
+                  <option value="3.5">3.5 / 5</option>
+                  <option value="3">3.0 / 5</option>
+                  <option value="2.5">2.5 / 5</option>
+                  <option value="2">2.0 / 5</option>
+                  <option value="1.5">1.5 / 5</option>
+                  <option value="1">1.0 / 5</option>
+                  <option value="0.5">0.5 / 5</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label for="f-date" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Date Read</label>
+                <input id="f-date" type="date" class="w-full bg-ivory border border-stone px-3.5 py-2 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]" />
+              </div>
+              <div>
+                <label for="f-pages" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Pages</label>
+                <input id="f-pages" type="number" min="1" placeholder="288" class="w-full bg-ivory border border-stone px-3.5 py-2 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]" />
+              </div>
+            </div>
+
+            <div>
+              <label for="f-excerpt" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Summary / Excerpt</label>
+              <textarea id="f-excerpt" rows="2" placeholder="A concise two-sentence reflection for the review card..." class="w-full bg-ivory border border-stone px-3.5 py-2.5 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-stone" />
+
+        <div class="space-y-4">
+          <div>
+            <label for="f-quote" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Favorite Quote</label>
+            <textarea id="f-quote" rows="2" placeholder="A line worth underlining..." class="w-full bg-ivory border border-stone px-3.5 py-2.5 text-base font-serif italic text-charcoal focus:outline-none focus:border-forest rounded-[2px]"></textarea>
+          </div>
+          <div>
+            <label for="f-body" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Full Review</label>
+            <textarea id="f-body" rows="5" placeholder="Write your full thoughts here (separate paragraphs with a blank line)..." class="w-full bg-ivory border border-stone px-3.5 py-2.5 text-sm text-charcoal leading-relaxed focus:outline-none focus:border-forest rounded-[2px]"></textarea>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+            <div>
+              <label for="f-tags" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Tags (comma-separated)</label>
+              <input id="f-tags" type="text" placeholder="atmospheric, autumn, slow-burn" class="w-full bg-ivory border border-stone px-3.5 py-2 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]" />
+            </div>
+            <label class="inline-flex items-center gap-2.5 pt-4 cursor-pointer text-sm text-charcoal">
+              <input id="f-featured" type="checkbox" class="accent-forest w-4 h-4" />
+              Feature this review
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-4 pt-4 border-t border-stone">
+          <button type="button" onclick="closeEditor()" class="px-5 py-2.5 border border-stone text-xs uppercase tracking-[0.14em] text-taupe hover:text-charcoal transition rounded-[2px]">Cancel</button>
+          <button type="submit" id="editor-save-btn" class="px-7 py-2.5 bg-forest text-parchment font-serif italic text-lg hover:bg-forestdeep transition rounded-[2px]">Publish Review &rarr;</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CUSTOMIZE SITE & BACKUP ==================== -->
+  <div id="customize-modal" class="fixed inset-0 z-50 hidden bg-forestdeep/65 backdrop-blur-[2px] flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div class="bg-alabaster border border-stone max-w-3xl w-full max-h-[92vh] overflow-y-auto animate-fade">
+      <div class="sticky top-0 z-10 bg-alabaster/95 backdrop-blur border-b border-stone px-6 sm:px-8 py-4 flex items-center justify-between">
+        <h2 class="font-serif italic text-2xl text-forest">Customize Journal</h2>
+        <button onclick="closeCustomizeModal()" class="text-xs uppercase tracking-[0.15em] text-charcoal hover:opacity-60 transition">Close &times;</button>
+      </div>
+
+      <form onsubmit="saveSettings(event)" class="p-6 sm:p-8 space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2">
+            <label for="s-title" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Blog Name</label>
+            <input id="s-title" type="text" required class="w-full bg-ivory border border-stone px-3.5 py-2.5 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]" />
+          </div>
+          <div>
+            <label for="s-goal" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Yearly Goal</label>
+            <input id="s-goal" type="number" min="1" max="500" required class="w-full bg-ivory border border-stone px-3.5 py-2.5 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]" />
+          </div>
+        </div>
+
+        <div>
+          <label for="s-tagline" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Tagline</label>
+          <input id="s-tagline" type="text" class="w-full bg-ivory border border-stone px-3.5 py-2.5 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="s-hero-headline" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Hero Headline</label>
+            <input id="s-hero-headline" type="text" class="w-full bg-ivory border border-stone px-3.5 py-2.5 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]" />
+          </div>
+          <div>
+            <label for="s-hero-subtitle" class="block text-[11px] uppercase tracking-[0.14em] text-taupe mb-1">Hero Subtitle</label>
+            <input id="s-hero-subtitle" type="text" class="w-full bg-ivory border border-stone px-3.5 py-2.5 text-sm text-charcoal focus:outline-none focus:border-forest rounded-[2px]" />
+          </div>
+        </div>
+
+        <hr class="border-stone" />
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="border border-stone bg-ivory p-4 space-y-3 border-t-2 border-t-emily">
+            <h3 class="font-serif italic text-xl text-emily">Emily's Bio</h3>
+            <textarea id="s-emily-bio" rows="3" class="w-full bg-alabaster border border-stone px-3 py-2 text-xs text-charcoal focus:outline-none focus:border-emily rounded-[2px]"></textarea>
+          </div>
+          <div class="border border-stone bg-ivory p-4 space-y-3 border-t-2 border-t-sofia">
+            <h3 class="font-serif italic text-xl text-sofia">Sofia's Bio</h3>
+            <textarea id="s-sofia-bio" rows="3" class="w-full bg-alabaster border border-stone px-3 py-2 text-xs text-charcoal focus:outline-none focus:border-sofia rounded-[2px]"></textarea>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="submit" class="px-7 py-2.5 bg-forest text-parchment font-serif italic text-lg hover:bg-forestdeep transition rounded-[2px]">
+            Save Changes &rarr;
+          </button>
+        </div>
+      </form>
+
+      <!-- Data & Backup -->
+      <div class="border-t border-stone bg-linen/70 p-6 sm:p-8 space-y-4">
+        <div>
+          <h3 class="font-serif text-xl text-charcoal">Data &amp; Backup</h3>
+          <p class="text-xs text-taupe mt-0.5">All reviews and customizations sync live to the cloud across Emily &amp; Sofia's devices.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" onclick="exportJSON()" class="px-4 py-2 border border-stone bg-ivory text-xs uppercase tracking-[0.12em] text-charcoal hover:border-forest transition rounded-[2px]">
+            Export JSON
+          </button>
+          <label class="px-4 py-2 border border-stone bg-ivory text-xs uppercase tracking-[0.12em] text-charcoal hover:border-forest transition cursor-pointer rounded-[2px]">
+            Import JSON
+            <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="resetSampleData()" class="px-4 py-2 border border-emily/40 text-xs uppercase tracking-[0.12em] text-emily hover:bg-emily hover:text-ivory transition rounded-[2px] ml-auto">
+            Reset to Sample Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden bg-forest text-parchment px-5 py-3 text-xs tracking-wide border border-sand/30 animate-fade">
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- ==================== FIREBASE REAL-TIME SYNC MODULE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection,
+      getDocs
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let reviewsColRef = null;
+    let settingsDocRef = null;
+
+    function updateSyncUI(state, label) {
+      const dot = document.getElementById('sync-dot');
+      const lbl = document.getElementById('sync-label');
+      if (!dot || !lbl) return;
+      lbl.textContent = label;
+      dot.className = 'w-1.5 h-1.5 rounded-full ' + (
+        state === 'synced' ? 'bg-sofia' :
+        state === 'offline' ? 'bg-emily' :
+        'bg-sand animate-pulse'
+      );
+    }
+
+    window.cloudSync = {
+      ready: false,
+      async saveReview(data) {
+        if (!currentUser || !db || !reviewsColRef) return false;
+        updateSyncUI('syncing', 'Syncing...');
+        try {
+          await setDoc(doc(reviewsColRef, data.id), data);
+          updateSyncUI('synced', 'Synced');
+          return true;
+        } catch (err) {
+          console.error('Error saving review:', err);
+          updateSyncUI('offline', 'Offline');
+          return false;
+        }
+      },
+      async updateReview(id, patch) {
+        if (!currentUser || !db || !reviewsColRef) return false;
+        updateSyncUI('syncing', 'Syncing...');
+        try {
+          await updateDoc(doc(reviewsColRef, id), patch);
+          updateSyncUI('synced', 'Synced');
+          return true;
+        } catch (err) {
+          console.error('Error updating review:', err);
+          updateSyncUI('offline', 'Offline');
+          return false;
+        }
+      },
+      async deleteReview(id) {
+        if (!currentUser || !db || !reviewsColRef) return false;
+        updateSyncUI('syncing', 'Syncing...');
+        try {
+          await deleteDoc(doc(reviewsColRef, id));
+          updateSyncUI('synced', 'Synced');
+          return true;
+        } catch (err) {
+          console.error('Error deleting review:', err);
+          updateSyncUI('offline', 'Offline');
+          return false;
+        }
+      },
+      async saveSettings(newSettings) {
+        if (!currentUser || !db || !settingsDocRef) return false;
+        updateSyncUI('syncing', 'Syncing...');
+        try {
+          await setDoc(settingsDocRef, newSettings);
+          updateSyncUI('synced', 'Synced');
+          return true;
+        } catch (err) {
+          console.error('Error saving settings:', err);
+          updateSyncUI('offline', 'Offline');
+          return false;
+        }
+      },
+      async replaceAll(newPosts, newSettings) {
+        if (!currentUser || !db || !reviewsColRef || !settingsDocRef) return false;
+        updateSyncUI('syncing', 'Syncing...');
+        try {
+          const existing = await getDocs(reviewsColRef);
+          const deleteOps = existing.docs.map(d => deleteDoc(d.ref));
+          await Promise.all(deleteOps);
+          const writeOps = newPosts.map(p => setDoc(doc(reviewsColRef, p.id), p));
+          await Promise.all(writeOps);
+          if (newSettings) await setDoc(settingsDocRef, newSettings);
+          updateSyncUI('synced', 'Synced');
+          return true;
+        } catch (err) {
+          console.error('Error replacing cloud data:', err);
+          updateSyncUI('offline', 'Offline');
+          return false;
+        }
+      }
+    };
+
+    async function initFirebase() {
+      if (!firebaseConfig) {
+        updateSyncUI('offline', 'Offline');
+        return;
+      }
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // Authenticate FIRST before any Firestore operations
+        if (initialAuthToken) {
+          const cred = await signInWithCustomToken(auth, initialAuthToken);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        if (!currentUser) {
+          updateSyncUI('offline', 'Offline');
+          return;
+        }
+
+        // Strict RULE 1 public shared paths for Emily & Sofia
+        reviewsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'reviews');
+        settingsDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'blogConfig');
+
+        window.cloudSync.ready = true;
+
+        // Seed sample reviews if collection is empty
+        const snap = await getDocs(reviewsColRef);
+        if (snap.empty && typeof window.getSamplePosts === 'function') {
+          const samples = window.getSamplePosts();
+          await Promise.all(samples.map(p => setDoc(doc(reviewsColRef, p.id), p)));
+          if (typeof window.getDefaultSettings === 'function') {
+            await setDoc(settingsDocRef, window.getDefaultSettings());
+          }
+        }
+
+        // Real-time listener for reviews
+        onSnapshot(
+          reviewsColRef,
+          (snapshot) => {
+            const loaded = snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
+            if (typeof window.onCloudPosts === 'function') {
+              window.onCloudPosts(loaded);
+            }
+            updateSyncUI('synced', 'Synced');
+          },
+          (error) => {
+            console.error('Reviews listener error:', error);
+            updateSyncUI('offline', 'Offline');
+          }
+        );
+
+        // Real-time listener for settings/blogConfig
+        onSnapshot(
+          settingsDocRef,
+          (docSnap) => {
+            if (docSnap.exists() && typeof window.onCloudSettings === 'function') {
+              window.onCloudSettings(docSnap.data());
+            }
+            updateSyncUI('synced', 'Synced');
+          },
+          (error) => {
+            console.error('Settings listener error:', error);
+            updateSyncUI('offline', 'Offline');
+          }
+        );
+      } catch (err) {
+        console.error('Firebase initialization failed:', err);
+        updateSyncUI('offline', 'Offline');
+      }
+    }
+
+    initFirebase();
+  </script>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    const STORAGE_POSTS = 'marginalia_editorial_posts_v1';
+    const STORAGE_SETTINGS = 'marginalia_editorial_settings_v1';
+
+    const GENRES = ['All', 'Literary Fiction', 'Cozy Fantasy', 'Romance', 'Classics', 'Mystery', 'Memoir', 'Essays', 'Non-Fiction'];
+
+    const CLOTH_COLORS = {
+      forest:   { label: 'Deep Forest', bg: '#2C3A32', text: '#F2ECE2' },
+      rosewood: { label: 'Rosewood',    bg: '#7A4640', text: '#F8F2EE' },
+      slate:    { label: 'Slate Blue',  bg: '#384652', text: '#F1EFEA' },
+      umber:    { label: 'Warm Umber',  bg: '#5C4738', text: '#F6F0E6' },
+      ochre:    { label: 'Muted Ochre', bg: '#8A6C44', text: '#FAF6EE' },
+      moss:     { label: 'Moss Sage',   bg: '#4A6356', text: '#F2F5F1' },
+      charcoal: { label: 'Charcoal',    bg: '#2A2927', text: '#F3EFE9' },
+    };
+
+    const DEFAULT_SETTINGS = {
+      blogName: 'The Marginalia.',
+      tagline: 'A quiet shared journal by Emily & Sofia.',
+      heroHeadline: 'Every Book Feels Like Home.',
+      heroSubtitle: 'Quiet notes, honest reviews, and slow reads shared between Emily and Sofia.',
+      yearlyGoal: 24,
+      bios: {
+        Emily: 'Drawn to tender romances, sunlit memoirs, and quiet stories about home and belonging. Best read slowly beside a warm mug.',
+        Sofia: 'Always reaching for atmospheric literary fiction, timeless classics, and luminous mysteries with prose worth underlining twice.'
+      }
+    };
+
+    const SAMPLE_POSTS = [
+      {
+        id: 'm-1',
+        reviewer: 'Emily',
+        title: 'Legends & Lattes',
+        author: 'Travis Baldree',
+        genre: 'Cozy Fantasy',
+        rating: 5,
+        status: 'Finished',
+        dateRead: '2026-12-10',
+        pages: 304,
+        coverUrl: '',
+        coverColor: 'ochre',
+        featured: true,
+        excerpt: 'A gentle, disarming novel about stepping away from ambition to build a small coffee shop and a chosen community.',
+        quote: 'Sometimes you just have to build the life you want, one warm mug at a time.',
+        body: 'There is a rare kindness to this book that settles in from the opening chapter. Rather than chasing high stakes, it lingers on the simple comfort of roasting coffee, baking pastries, and learning how to trust people again.\n\nIt was the exact winter reset I needed—quiet, generous, and deeply restorative.',
+        tags: ['cozy', 'found-family', 'slow-read']
+      },
+      {
+        id: 'm-2',
+        reviewer: 'Sofia',
+        title: 'Piranesi',
+        author: 'Susanna Clarke',
+        genre: 'Literary Fiction',
+        rating: 5,
+        status: 'Finished',
+        dateRead: '2026-12-04',
+        pages: 272,
+        coverUrl: '',
+        coverColor: 'slate',
+        featured: false,
+        excerpt: 'Infinite marble halls, rising tides, and a gentle narrator recording the quiet mystery of his world.',
+        quote: 'The Beauty of the House is immeasurable; its Kindness infinite.',
+        body: 'Susanna Clarke writes with astonishing restraint. Through Piranesi’s meticulous journal entries, a vast labyrinth of tides and statues slowly becomes intimate and heartbreaking.\n\nEvery sentence feels carved with care—a novel I expect to revisit for years.',
+        tags: ['atmospheric', 'mystery', 'labyrinth']
+      },
+      {
+        id: 'm-3',
+        reviewer: 'Emily',
+        title: 'Crying in H Mart',
+        author: 'Michelle Zauner',
+        genre: 'Memoir',
+        rating: 4.5,
+        status: 'Finished',
+        dateRead: '2026-11-21',
+        pages: 256,
+        coverUrl: '',
+        coverColor: 'rosewood',
+        featured: false,
+        excerpt: 'An intimate, vividly rendered memoir about grief, heritage, and the quiet language of shared meals.',
+        quote: 'Food was how my mother expressed her love.',
+        body: 'Michelle Zauner writes about memory and loss without sentimentality, anchoring every emotion in texture, flavor, and kitchen rituals. I finished this in a single quiet Sunday afternoon and felt better for having read it.',
+        tags: ['memoir', 'food', 'family']
+      },
+      {
+        id: 'm-4',
+        reviewer: 'Sofia',
+        title: 'The Remains of the Day',
+        author: 'Kazuo Ishiguro',
+        genre: 'Classics',
+        rating: 5,
+        status: 'Finished',
+        dateRead: '2026-11-12',
+        pages: 258,
+        coverUrl: '',
+        coverColor: 'forest',
+        featured: false,
+        excerpt: 'A masterpiece of understatement about dignity, regret, and the quiet roads left untraveled.',
+        quote: 'What is the point of worrying oneself too much about what one could or could not have done to control the course one’s life took?',
+        body: 'Few novels achieve so much through what remains unsaid. Stevens’s measured voice reveals far more than he intends, turning a quiet English motoring trip into a devastating portrait of restraint.',
+        tags: ['classic', 'understated', 'reflective']
+      },
+      {
+        id: 'm-5',
+        reviewer: 'Emily',
+        title: 'The Thursday Murder Club',
+        author: 'Richard Osman',
+        genre: 'Mystery',
+        rating: 0,
+        status: 'Currently Reading',
+        dateRead: '2026-12-15',
+        pages: 382,
+        coverUrl: '',
+        coverColor: 'umber',
+        featured: false,
+        excerpt: 'Sharp, warm, and quietly funny—four observant friends unraveling cold cases over morning tea.',
+        quote: 'You’d be surprised what people miss when they stop paying attention.',
+        body: 'Currently halfway through and thoroughly charmed by the pacing and wit. Expecting to finish this by the weekend.',
+        tags: ['mystery', 'british', 'witty']
+      },
+      {
+        id: 'm-6',
+        reviewer: 'Sofia',
+        title: 'Drive Your Plow Over the Bones of the Dead',
+        author: 'Olga Tokarczuk',
+        genre: 'Literary Fiction',
+        rating: 0,
+        status: 'Currently Reading',
+        dateRead: '2026-12-16',
+        pages: 274,
+        coverUrl: '',
+        coverColor: 'moss',
+        featured: false,
+        excerpt: 'A crisp winter mystery set in a remote Polish village, told by an eccentric translator and astrologer.',
+        quote: 'Things we don’t understand often turn out to be the truest ones.',
+        body: 'The winter atmosphere is extraordinary. Reading slowly at night with a pot of herbal tea.',
+        tags: ['winter', 'translated', 'atmospheric']
+      },
+      {
+        id: 'm-7',
+        reviewer: 'Emily',
+        title: 'The House in the Cerulean Sea',
+        author: 'TJ Klune',
+        genre: 'Cozy Fantasy',
+        rating: 0,
+        status: 'Want to Read',
+        dateRead: '',
+        pages: 396,
+        coverUrl: '',
+        coverColor: 'slate',
+        featured: false,
+        excerpt: 'Saved for a rainy weekend in January—everyone promises it feels like a warm blanket.',
+        quote: '',
+        body: '',
+        tags: ['comfort', 'found-family']
+      },
+      {
+        id: 'm-8',
+        reviewer: 'Sofia',
+        title: 'Persuasion',
+        author: 'Jane Austen',
+        genre: 'Classics',
+        rating: 0,
+        status: 'Want to Read',
+        dateRead: '',
+        pages: 249,
+        coverUrl: '',
+        coverColor: 'charcoal',
+        featured: false,
+        excerpt: 'Austen’s most autumnally wistful novel—overdue for a quiet winter reread.',
+        quote: '',
+        body: '',
+        tags: ['classic', 'autumn', 'reread']
+      }
+    ];
+
+    // ---------- State ----------
+    let posts = [];
+    let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+    let currentView = 'home';
+    let currentAuthorView = 'Emily';
+    let authorGenre = 'All';
+    let archiveAuthor = 'All';
+    let archiveGenre = 'All';
+    let editorAuthor = 'Emily';
+    let editorColor = 'forest';
+
+    // ---------- Initialization ----------
+    function init() {
+      posts = JSON.parse(JSON.stringify(SAMPLE_POSTS));
+      settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+
+      applySiteCopy();
+      renderClothPicker();
+      switchView('home');
+
+      window.addEventListener('scroll', () => {
+        const header = document.getElementById('site-header');
+        header.classList.toggle('border-stone', window.scrollY > 12);
+        header.classList.toggle('border-transparent', window.scrollY <= 12);
+      });
+    }
+
+    // Hooks used by Firebase module for real-time updates & seeding
+    window.getSamplePosts = () => JSON.parse(JSON.stringify(SAMPLE_POSTS));
+    window.getDefaultSettings = () => JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+
+    window.onCloudPosts = (loaded) => {
+      posts = loaded;
+      refreshCurrentView();
+    };
+
+    window.onCloudSettings = (data) => {
+      settings = {
+        ...DEFAULT_SETTINGS,
+        ...data,
+        bios: { ...DEFAULT_SETTINGS.bios, ...(data.bios || {}) }
+      };
+      applySiteCopy();
+      refreshCurrentView();
+    };
+    async function markFinished(id) {
+      const b = posts.find(p => p.id === id);
+      if (!b) return;
+      const dateRead = b.dateRead || new Date().toISOString().split('T')[0];
+      b.status = 'Finished';
+      b.dateRead = dateRead;
+      refreshCurrentView();
+      if (window.cloudSync?.ready) {
+        await window.cloudSync.updateReview(id, { status: 'Finished', dateRead });
+      }
+      showToast(`"${b.title}" marked as finished and synced.`);
+    }
+    async function toggleFeature(id) {
+      const target = posts.find(p => p.id === id);
+      if (!target) return;
+      const nextVal = !target.featured;
+      posts.forEach(p => { p.featured = (p.id === id) ? nextVal : false; });
+      openReader(id);
+      if (window.cloudSync?.ready) {
+        await Promise.all(posts.map(p => window.cloudSync.updateReview(p.id, { featured: p.id === id ? nextVal : false })));
+      }
+      showToast('Updated featured review in the cloud.');
+    }
+
+    async function deleteEntry(id) {
+      posts = posts.filter(p => p.id !== id);
+      closeReader();
+      refreshCurrentView();
+      if (window.cloudSync?.ready) {
+        await window.cloudSync.deleteReview(id);
+      }
+      showToast('Entry deleted from the cloud.');
+    }
+    async function saveReview(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-id').value;
+      const featured = document.getElementById('f-featured').checked;
+      const data = {
+        id: id || `m-${Date.now()}`,
+        reviewer: editorAuthor,
+        title: document.getElementById('f-title').value.trim(),
+        author: document.getElementById('f-author').value.trim(),
+        genre: document.getElementById('f-genre').value,
+        status: document.getElementById('f-status').value,
+        rating: Number(document.getElementById('f-rating').value) || 0,
+        dateRead: document.getElementById('f-date').value,
+        pages: Number(document.getElementById('f-pages').value) || 0,
+        coverUrl: document.getElementById('f-cover-url').value.trim(),
+        coverColor: editorColor,
+        excerpt: document.getElementById('f-excerpt').value.trim(),
+        quote: document.getElementById('f-quote').value.trim(),
+        body: document.getElementById('f-body').value.trim(),
+        tags: document.getElementById('f-tags').value.split(',').map(x => x.trim()).filter(Boolean),
+        featured,
+      };
+      if (featured) {
+        posts.forEach(p => { if (p.id !== data.id) p.featured = false; });
+      }
+      if (id) {
+        const idx = posts.findIndex(p => p.id === id);
+        if (idx !== -1) posts[idx] = data;
+      } else {
+        posts.unshift(data);
+      }
+      closeEditor();
+      refreshCurrentView();
+      if (window.cloudSync?.ready) {
+        await window.cloudSync.saveReview(data);
+      }
+      showToast(id ? `Updated "${data.title}" in the cloud.` : `Published to ${data.reviewer}'s Corner.`);
+    }
+    async function saveSettings(e) {
+      e.preventDefault();
+      settings.blogName = document.getElementById('s-title').value.trim() || 'The Marginalia.';
+      settings.tagline = document.getElementById('s-tagline').value.trim();
+      settings.yearlyGoal = Number(document.getElementById('s-goal').value) || 24;
+      settings.heroHeadline = document.getElementById('s-hero-headline').value.trim() || 'Every Book Feels Like Home.';
+      settings.heroSubtitle = document.getElementById('s-hero-subtitle').value.trim();
+      settings.bios.Emily = document.getElementById('s-emily-bio').value.trim();
+      settings.bios.Sofia = document.getElementById('s-sofia-bio').value.trim();
+      applySiteCopy();
+      closeCustomizeModal();
+      refreshCurrentView();
+      if (window.cloudSync?.ready) {
+        await window.cloudSync.saveSettings(settings);
+      }
+      showToast('Journal settings synced to the cloud.');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ settings, posts }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `the-marginalia-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup exported as JSON.');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          const nextPosts = Array.isArray(data.posts) ? data.posts : posts;
+          const nextSettings = data.settings ? { ...DEFAULT_SETTINGS, ...data.settings } : settings;
+          posts = nextPosts;
+          settings = nextSettings;
+          applySiteCopy();
+          refreshCurrentView();
+          closeCustomizeModal();
+          if (window.cloudSync?.ready) {
+            await window.cloudSync.replaceAll(nextPosts, nextSettings);
+          }
+          showToast('Backup imported and synced to the cloud.');
+        } catch {
+          showToast('Invalid JSON backup file.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    async function resetSampleData() {
+      posts = JSON.parse(JSON.stringify(SAMPLE_POSTS));
+      settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+      applySiteCopy();
+      refreshCurrentView();
+      closeCustomizeModal();
+      if (window.cloudSync?.ready) {
+        await window.cloudSync.replaceAll(posts, settings);
+      }
+      showToast('Reset to sample entries in the cloud.');
+    }
+
+    function applySiteCopy() {
+      document.title = settings.blogName;
+      document.getElementById('nav-brand').textContent = settings.blogName;
+      document.getElementById('footer-brand').textContent = settings.blogName;
+      document.getElementById('footer-tagline').textContent = settings.tagline;
+      document.getElementById('hero-headline').textContent = settings.heroHeadline;
+      document.getElementById('hero-subtitle').textContent = settings.heroSubtitle;
+    }
+
+    // ---------- Helpers ----------
+    function esc(s = '') {
+      return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function fmtDate(d) {
+      if (!d) return 'Unscheduled';
+      const dt = new Date(d + 'T12:00:00');
+      return isNaN(dt) ? d : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function fmtRating(r) {
+      return r > 0 ? `${Number(r).toFixed(1)} / 5` : 'Unrated';
+    }
+
+    function authorLabel(name) {
+      const cls = name === 'Emily' ? 'text-emily' : 'text-sofia';
+      return `<span class="text-[10px] uppercase tracking-[0.16em] font-medium ${cls}">${esc(name)}</span>`;
+    }
+
+    function renderCover(book, size = 'card') {
+      const c = CLOTH_COLORS[book.coverColor] || CLOTH_COLORS.forest;
+      const titleCls = size === 'reader' ? 'text-xl sm:text-2xl' : 'text-base sm:text-lg';
+      if (book.coverUrl && book.coverUrl.trim()) {
+        return `
+          <div class="cloth-cover w-full h-full overflow-hidden bg-linen border border-stone">
+            <img src="${esc(book.coverUrl)}" alt="${esc(book.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div style="display:none; background:${c.bg}; color:${c.text};" class="w-full h-full p-4 flex-col justify-between text-center">
+              <span class="text-[9px] uppercase tracking-[0.18em] opacity-75">${esc(book.genre || '')}</span>
+              <h4 class="font-serif italic ${titleCls} leading-snug line-clamp-3">${esc(book.title)}</h4>
+              <span class="text-[9px] uppercase tracking-[0.16em] opacity-80 line-clamp-1">${esc(book.author)}</span>
+            </div>
+          </div>`;
+      }
+      return `
+        <div class="cloth-cover w-full h-full p-4 flex flex-col justify-between text-center select-none" style="background:${c.bg}; color:${c.text};">
+          <div class="w-full h-full border px-2.5 py-3 flex flex-col justify-between" style="border-color:rgba(242,236,226,0.22);">
+            <span class="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] opacity-75">${esc(book.genre || 'Book')}</span>
+            <h4 class="font-serif italic ${titleCls} font-medium leading-tight line-clamp-3 my-auto">${esc(book.title || 'Untitled')}</h4>
+            <span class="text-[8px] sm:text-[9px] uppercase tracking-[0.16em] opacity-80 line-clamp-1">${esc(book.author || 'Author')}</span>
+          </div>
+        </div>`;
+    }
+
+    function renderReviewCard(book) {
+      return `
+        <article class="book-card flex flex-col justify-between border border-stone bg-ivory p-6 transition-colors hover:border-charcoal/40">
+          <div>
+            <div onclick="openReader('${book.id}')" class="bg-linen p-6 mb-5 flex justify-center cursor-pointer">
+              <div class="aspect-[2/3] w-28 sm:w-32">${renderCover(book, 'card')}</div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mb-2">
+              ${authorLabel(book.reviewer)}
+              <span class="text-[11px] tracking-wide text-taupe font-medium">${fmtRating(book.rating)}</span>
+            </div>
+
+            <h3 onclick="openReader('${book.id}')" class="font-serif text-2xl font-normal text-charcoal leading-snug cursor-pointer hover:opacity-70 transition line-clamp-1">
+              ${esc(book.title)}
+            </h3>
+            <p class="text-xs text-taupe mb-3">by ${esc(book.author)} &middot; ${esc(book.genre)}</p>
+
+            <p class="text-sm text-charcoal/80 leading-relaxed font-light line-clamp-3 mb-5">
+              ${esc(book.excerpt || 'Open this entry to read notes and reflections.')}
+            </p>
+          </div>
+
+          <div class="pt-4 border-t border-stone flex items-center justify-between text-xs text-taupe">
+            <span>${book.status === 'Finished' ? fmtDate(book.dateRead) : esc(book.status)}</span>
+            <button onclick="openReader('${book.id}')" class="editorial-link font-serif italic text-base text-charcoal">
+              Read <span class="arrow-glyph">&rarr;</span>
+            </button>
+          </div>
+        </article>`;
+    }
+
+    // ---------- Navigation ----------
+    function switchView(view) {
+      currentView = view;
+      document.getElementById('view-home').classList.toggle('hidden', view !== 'home');
+      document.getElementById('view-author').classList.toggle('hidden', view !== 'emily' && view !== 'sofia');
+      document.getElementById('view-reviews').classList.toggle('hidden', view !== 'reviews');
+      document.getElementById('view-bookshelf').classList.toggle('hidden', view !== 'bookshelf');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = active
+          ? 'nav-item font-serif italic text-xl text-forest transition-colors'
+          : 'nav-item text-[13px] tracking-wide text-taupe hover:text-charcoal transition-colors';
+      });
+      document.querySelectorAll('.nav-item-mobile').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = active
+          ? 'nav-item-mobile text-left py-1.5 border-b border-stone/60 font-serif italic text-xl text-forest'
+          : 'nav-item-mobile text-left py-1.5 border-b border-stone/60 text-sm text-taupe';
+      });
+
+      if (view === 'home') renderHome();
+      else if (view === 'emily' || view === 'sofia') {
+        currentAuthorView = view === 'emily' ? 'Emily' : 'Sofia';
+        authorGenre = 'All';
+        document.getElementById('author-search').value = '';
+        document.getElementById('author-status-filter').value = 'All';
+        renderAuthorSection();
+      } else if (view === 'reviews') renderArchive();
+      else if (view === 'bookshelf') renderBookshelf();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu(force) {
+      const m = document.getElementById('mobile-menu');
+      if (typeof force === 'boolean') m.classList.toggle('hidden', !force);
+      else m.classList.toggle('hidden');
+    }
+
+    // ---------- Home View ----------
+    function renderHome() {
+      // Our Corners
+      document.getElementById('home-corners-grid').innerHTML = ['Emily', 'Sofia'].map(name => {
+        const isEmily = name === 'Emily';
+        const borderTop = isEmily ? 'border-t-emily' : 'border-t-sofia';
+        const accentText = isEmily ? 'text-emily' : 'text-sofia';
+        const mine = posts.filter(p => p.reviewer === name);
+        const reading = mine.find(p => p.status === 'Currently Reading');
+
+        return `
+          <div class="border border-stone border-t-2 ${borderTop} bg-ivory p-8 sm:p-10 flex flex-col justify-between gap-8">
+            <div class="space-y-4">
+              <div class="flex items-baseline justify-between gap-4">
+                <h3 class="font-serif italic text-3xl sm:text-4xl font-normal ${accentText}">${name}'s Corner</h3>
+                <span class="text-[11px] uppercase tracking-[0.16em] text-taupe">${mine.length} ${mine.length === 1 ? 'Entry' : 'Entries'}</span>
+              </div>
+              <p class="text-sm leading-relaxed text-taupe font-light">${esc(settings.bios[name])}</p>
+              <div class="pt-3 border-t border-stone text-xs text-taupe flex items-center gap-2">
+                <span class="uppercase tracking-[0.14em]">Currently Reading:</span>
+                <span class="font-serif italic text-base text-charcoal">${reading ? esc(reading.title) : 'Selecting next read'}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <button onclick="switchView('${name.toLowerCase()}')" class="editorial-link font-serif italic text-lg text-charcoal">
+                Visit ${name}'s Corner <span class="arrow-glyph">&rarr;</span>
+              </button>
+              <button onclick="openEditor('${name}')" class="text-[11px] uppercase tracking-[0.15em] text-taupe hover:text-charcoal transition">
+                + Post as ${name}
+              </button>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Nightstands
+      const nightstands = posts.filter(p => p.status === 'Currently Reading');
+      document.getElementById('home-nightstands-grid').innerHTML = nightstands.length
+        ? nightstands.map(b => `
+            <div class="border border-stone bg-ivory p-5 flex items-center justify-between gap-4">
+              <div onclick="openReader('${b.id}')" class="flex items-center gap-5 min-w-0 cursor-pointer">
+                <div class="w-16 aspect-[2/3] shrink-0">${renderCover(b, 'card')}</div>
+                <div class="min-w-0 space-y-1">
+                  ${authorLabel(b.reviewer)}
+                  <h4 class="font-serif text-xl text-charcoal truncate">${esc(b.title)}</h4>
+                  <p class="text-xs text-taupe truncate">by ${esc(b.author)}</p>
+                </div>
+              </div>
+              <button onclick="markFinished('${b.id}')" class="shrink-0 text-[11px] uppercase tracking-[0.14em] text-taupe border border-stone px-3 py-1.5 hover:border-forest hover:text-forest transition rounded-[2px]">
+                Finish
+              </button>
+            </div>`).join('')
+        : `<p class="text-sm text-taupe italic col-span-2">No books currently on our nightstands.</p>`;
+
+      // Latest 3 reviews
+      const latest = [...posts].sort((a, b) => (b.dateRead || '').localeCompare(a.dateRead || '')).slice(0, 3);
+      document.getElementById('home-latest-grid').innerHTML = latest.map(renderReviewCard).join('');
+
+      // Quiet Snapshot
+      const finished = posts.filter(p => p.status === 'Finished');
+      const rated = finished.filter(p => p.rating > 0);
+      const avg = rated.length ? (rated.reduce((s, p) => s + Number(p.rating), 0) / rated.length).toFixed(1) : '—';
+      const goal = Math.max(1, Number(settings.yearlyGoal) || 24);
+      const pct = Math.min(100, Math.round((finished.length / goal) * 100));
+
+      document.getElementById('home-snapshot').innerHTML = [
+        { label: 'Total Entries', value: posts.length },
+        { label: 'Books Read This Year', value: finished.length },
+        { label: 'Average Rating', value: avg === '—' ? '—' : `${avg} / 5` },
+        { label: 'Reading Goal Progress', value: `${pct}%` },
+      ].map(s => `
+        <div>
+          <span class="block text-[10px] uppercase tracking-[0.18em] text-taupe mb-2">${s.label}</span>
+          <span class="font-serif italic text-3xl sm:text-4xl text-forest">${s.value}</span>
+        </div>`).join('');
+    }
+
+    // ---------- Dedicated Author Section ----------
+    function renderAuthorSection() {
+      const name = currentAuthorView;
+      const isEmily = name === 'Emily';
+      const accentBorder = isEmily ? 'border-t-emily' : 'border-t-sofia';
+      const accentText = isEmily ? 'text-emily' : 'text-sofia';
+      const btnBg = isEmily ? 'bg-emily hover:opacity-90' : 'bg-sofia hover:opacity-90';
+
+      const mine = posts.filter(p => p.reviewer === name);
+      const finished = mine.filter(p => p.status === 'Finished');
+      const gCounts = {};
+      mine.forEach(p => { gCounts[p.genre] = (gCounts[p.genre] || 0) + 1; });
+      const favGenre = Object.entries(gCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
+
+      document.getElementById('author-header').innerHTML = `
+        <div class="border border-stone border-t-2 ${accentBorder} bg-ivory p-8 sm:p-12 space-y-8">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+            <div class="space-y-3 max-w-2xl">
+              <p class="text-[11px] uppercase tracking-[0.18em] ${accentText}">Personal Reading Desk</p>
+              <h1 class="font-serif italic text-5xl sm:text-6xl font-normal text-charcoal">${name}'s Corner</h1>
+              <p class="text-sm sm:text-base text-taupe leading-relaxed font-light">${esc(settings.bios[name])}</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 shrink-0">
+              <button onclick="openEditor('${name}')" class="px-6 py-3 ${btnBg} text-ivory font-serif italic text-lg transition rounded-[2px]">
+                Submit a Post as ${name} &rarr;
+              </button>
+              <button onclick="openCustomizeModal()" class="text-[11px] uppercase tracking-[0.15em] text-taupe underline hover:text-charcoal">
+                Edit Bio
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-6 pt-6 border-t border-stone">
+            <div>
+              <span class="block text-[10px] uppercase tracking-[0.16em] text-taupe mb-1">Reviews Written</span>
+              <span class="font-serif italic text-3xl text-charcoal">${mine.length}</span>
+            </div>
+            <div>
+              <span class="block text-[10px] uppercase tracking-[0.16em] text-taupe mb-1">Books Finished</span>
+              <span class="font-serif italic text-3xl text-charcoal">${finished.length}</span>
+            </div>
+            <div>
+              <span class="block text-[10px] uppercase tracking-[0.16em] text-taupe mb-1">Favorite Genre</span>
+              <span class="font-serif italic text-xl sm:text-2xl text-charcoal">${esc(favGenre)}</span>
+            </div>
+          </div>
+        </div>`;
+
+      renderAuthorGrid();
+    }
+
+    function setAuthorGenre(g) {
+      authorGenre = g;
+      renderAuthorGrid();
+    }
+
+    function renderAuthorGrid() {
+      const name = currentAuthorView;
+      const isEmily = name === 'Emily';
+      const activeCls = isEmily ? 'bg-emily text-ivory border-emily' : 'bg-sofia text-ivory border-sofia';
+
+      document.getElementById('author-genre-pills').innerHTML = GENRES.map(g => `
+        <button onclick="setAuthorGenre('${g}')" class="shrink-0 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] border rounded-[2px] transition ${
+          authorGenre === g ? activeCls : 'border-stone text-taupe hover:border-charcoal hover:text-charcoal'
+        }">${g}</button>`).join('');
+
+      const q = document.getElementById('author-search').value.trim().toLowerCase();
+      const status = document.getElementById('author-status-filter').value;
+
+      const list = posts.filter(p => {
+        if (p.reviewer !== name) return false;
+        if (authorGenre !== 'All' && p.genre !== authorGenre) return false;
+        if (status !== 'All' && p.status !== status) return false;
+        if (q && ![p.title, p.author, p.excerpt, p.body, (p.tags || []).join(' ')].some(x => (x || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById('author-posts-grid').innerHTML = list.length
+        ? list.map(renderReviewCard).join('')
+        : `<div class="col-span-full border border-dashed border-stone py-16 text-center space-y-3">
+            <p class="font-serif italic text-2xl text-charcoal">No entries found for these filters.</p>
+            <button onclick="openEditor('${name}')" class="editorial-link font-serif italic text-base text-charcoal">Submit a Post as ${name} &rarr;</button>
+          </div>`;
+    }
+
+    // ---------- Archive View ----------
+    function setArchiveAuthor(a) { archiveAuthor = a; renderArchive(); }
+    function setArchiveGenre(g) { archiveGenre = g; renderArchive(); }
+
+    function resetArchiveFilters() {
+      archiveAuthor = 'All';
+      archiveGenre = 'All';
+      document.getElementById('archive-search').value = '';
+      document.getElementById('archive-status').value = 'All';
+      document.getElementById('archive-sort').value = 'newest';
+      renderArchive();
+    }
+
+    function renderArchive() {
+      document.querySelectorAll('.archive-author-btn').forEach(btn => {
+        const val = btn.dataset.author;
+        const active = val === archiveAuthor;
+        let cls = 'text-taupe hover:text-charcoal';
+        if (active) cls = val === 'Emily' ? 'bg-emily text-ivory' : val === 'Sofia' ? 'bg-sofia text-ivory' : 'bg-forest text-parchment';
+        btn.className = `archive-author-btn px-3.5 py-2 transition ${val !== 'All' ? 'border-l border-stone' : ''} ${cls}`;
+      });
+
+      document.getElementById('archive-genre-pills').innerHTML = GENRES.map(g => `
+        <button onclick="setArchiveGenre('${g}')" class="shrink-0 px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] border rounded-[2px] transition ${
+          archiveGenre === g ? 'bg-forest text-parchment border-forest' : 'border-stone text-taupe hover:border-charcoal hover:text-charcoal'
+        }">${g}</button>`).join('');
+
+      const q = document.getElementById('archive-search').value.trim().toLowerCase();
+      const status = document.getElementById('archive-status').value;
+      const sort = document.getElementById('archive-sort').value;
+
+      let list = posts.filter(p => {
+        if (archiveAuthor !== 'All' && p.reviewer !== archiveAuthor) return false;
+        if (archiveGenre !== 'All' && p.genre !== archiveGenre) return false;
+        if (status !== 'All' && p.status !== status) return false;
+        if (q && ![p.title, p.author, p.genre, p.excerpt, p.body, (p.tags || []).join(' ')].some(x => (x || '').toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      if (sort === 'newest') list.sort((a, b) => (b.dateRead || '').localeCompare(a.dateRead || ''));
+      else if (sort === 'highest') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+      else list.sort((a, b) => (a.title || '').localeCompare(b.title || ''));
+
+      document.getElementById('archive-count').textContent = `Showing ${list.length} ${list.length === 1 ? 'entry' : 'entries'}`;
+      document.getElementById('archive-grid').innerHTML = list.length
+        ? list.map(renderReviewCard).join('')
+        : `<div class="col-span-full border border-dashed border-stone py-16 text-center font-serif italic text-2xl text-taupe">No reviews match your filters.</div>`;
+    }
+
+    // ---------- Bookshelf & Stats ----------
+    function renderBookshelf() {
+      const finished = posts.filter(p => p.status === 'Finished');
+      const reading = posts.filter(p => p.status === 'Currently Reading');
+      const tbr = posts.filter(p => p.status === 'Want to Read');
+      const pages = finished.reduce((s, p) => s + (Number(p.pages) || 0), 0);
+      const rated = finished.filter(p => p.rating > 0);
+      const avg = rated.length ? (rated.reduce((s, p) => s + Number(p.rating), 0) / rated.length).toFixed(1) : '—';
+
+      document.getElementById('bookshelf-kpis').innerHTML = [
+        { label: 'Books Finished', val: finished.length },
+        { label: 'Pages Read', val: pages.toLocaleString() },
+        { label: 'Average Rating', val: avg === '—' ? '—' : `${avg} / 5` },
+        { label: 'On Nightstands', val: reading.length },
+      ].map(k => `
+        <div class="p-6 sm:p-8">
+          <span class="block text-[10px] uppercase tracking-[0.18em] text-taupe mb-2">${k.label}</span>
+          <span class="font-serif italic text-4xl text-forest">${k.val}</span>
+        </div>`).join('');
+
+      const goal = Math.max(1, Number(settings.yearlyGoal) || 24);
+      const pct = Math.min(100, Math.round((finished.length / goal) * 100));
+      document.getElementById('bookshelf-goal').innerHTML = `
+        <div class="flex items-baseline justify-between mb-3">
+          <span class="font-serif italic text-4xl text-forest">${finished.length} <span class="text-lg text-taupe not-italic">/ ${goal}</span></span>
+          <span class="text-xs uppercase tracking-widest text-taupe">${pct}%</span>
+        </div>
+        <div class="w-full h-1.5 bg-linen overflow-hidden">
+          <div class="h-full bg-forest transition-all" style="width:${pct}%"></div>
+        </div>`;
+
+      const emDone = finished.filter(p => p.reviewer === 'Emily').length;
+      const soDone = finished.filter(p => p.reviewer === 'Sofia').length;
+      const maxPair = Math.max(1, emDone, soDone);
+      document.getElementById('bookshelf-compare').innerHTML = `
+        <div>
+          <div class="flex justify-between text-xs mb-1.5"><span class="text-emily uppercase tracking-[0.14em]">Emily</span><span class="text-taupe">${emDone} finished</span></div>
+          <div class="h-1.5 bg-linen"><div class="h-full bg-emily" style="width:${Math.round((emDone / maxPair) * 100)}%"></div></div>
+        </div>
+        <div>
+          <div class="flex justify-between text-xs mb-1.5"><span class="text-sofia uppercase tracking-[0.14em]">Sofia</span><span class="text-taupe">${soDone} finished</span></div>
+          <div class="h-1.5 bg-linen"><div class="h-full bg-sofia" style="width:${Math.round((soDone / maxPair) * 100)}%"></div></div>
+        </div>`;
+
+      const gc = {};
+      posts.forEach(p => { gc[p.genre] = (gc[p.genre] || 0) + 1; });
+      const topG = Object.entries(gc).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const maxG = Math.max(1, ...topG.map(x => x[1]));
+      document.getElementById('bookshelf-genres').innerHTML = topG.map(([g, c]) => `
+        <div>
+          <div class="flex justify-between text-xs mb-1"><span class="text-charcoal">${esc(g)}</span><span class="text-taupe">${c}</span></div>
+          <div class="h-1 bg-linen"><div class="h-full bg-forest/75" style="width:${Math.round((c / maxG) * 100)}%"></div></div>
+        </div>`).join('');
+
+      const shelfRow = b => `
+        <div class="border border-stone bg-ivory p-4 flex items-center justify-between gap-4">
+          <div onclick="openReader('${b.id}')" class="flex items-center gap-4 min-w-0 cursor-pointer">
+            <div class="w-12 aspect-[2/3] shrink-0">${renderCover(b, 'card')}</div>
+            <div class="min-w-0">
+              ${authorLabel(b.reviewer)}
+              <h4 class="font-serif text-lg text-charcoal truncate">${esc(b.title)}</h4>
+              <p class="text-xs text-taupe truncate">by ${esc(b.author)}</p>
+            </div>
+          </div>
+          <button onclick="markFinished('${b.id}')" class="shrink-0 editorial-link font-serif italic text-sm text-charcoal">
+            Mark Finished <span class="arrow-glyph">&rarr;</span>
+          </button>
+        </div>`;
+
+      document.getElementById('shelf-reading-count').textContent = `${reading.length} books`;
+      document.getElementById('shelf-tbr-count').textContent = `${tbr.length} books`;
+      document.getElementById('shelf-reading-list').innerHTML = reading.length ? reading.map(shelfRow).join('') : `<p class="text-sm text-taupe italic">No books currently being read.</p>`;
+      document.getElementById('shelf-tbr-list').innerHTML = tbr.length ? tbr.map(shelfRow).join('') : `<p class="text-sm text-taupe italic">Your Want to Read list is empty.</p>`;
+    }
+
+    // ---------- Reader Modal ----------
+    function openReader(id) {
+      const b = posts.find(p => p.id === id);
+      if (!b) return;
+      const bodyHtml = (b.body || '').split(/\n\s*\n/).filter(Boolean).map(p => `<p class="text-sm sm:text-base leading-relaxed text-charcoal/85 font-light">${esc(p.trim())}</p>`).join('');
+      const tagsHtml = (b.tags || []).map(t => `<span class="px-2.5 py-1 border border-stone text-[11px] uppercase tracking-wider text-taupe">${esc(t)}</span>`).join('');
+
+      document.getElementById('reader-body').innerHTML = `
+        <div class="space-y-8">
+          <div class="flex flex-col sm:flex-row gap-8 items-start">
+            <div class="aspect-[2/3] w-40 shrink-0">${renderCover(b, 'reader')}</div>
+            <div class="space-y-3 flex-1">
+              <div class="flex flex-wrap items-center gap-3">
+                ${authorLabel(b.reviewer)}
+                <span class="text-stone">|</span>
+                <span class="text-[11px] uppercase tracking-[0.14em] text-taupe">${esc(b.genre)}</span>
+                <span class="text-stone">|</span>
+                <span class="text-[11px] uppercase tracking-[0.14em] text-taupe">${esc(b.status)}</span>
+              </div>
+              <h2 class="font-serif text-4xl sm:text-5xl font-normal text-forest leading-tight">${esc(b.title)}</h2>
+              <p class="text-sm text-taupe">by <span class="text-charcoal font-medium">${esc(b.author)}</span></p>
+              <div class="pt-2 flex flex-wrap items-center gap-4 text-xs text-taupe">
+                <span class="text-charcoal font-medium">${fmtRating(b.rating)}</span>
+                <span>${fmtDate(b.dateRead)}</span>
+                ${b.pages ? `<span>${b.pages} pages</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          ${b.quote ? `
+            <blockquote class="border-l-2 border-sand pl-6 py-2 my-6 bg-linen/60">
+              <p class="font-serif italic text-xl sm:text-2xl text-forest leading-relaxed">“${esc(b.quote)}”</p>
+            </blockquote>` : ''}
+
+          <div class="space-y-4">
+            <h3 class="text-[11px] uppercase tracking-[0.18em] text-taupe border-b border-stone pb-2">${b.reviewer}'s Notes</h3>
+            ${bodyHtml || '<p class="text-sm text-taupe italic">No full review text written yet.</p>'}
+          </div>
+
+          ${tagsHtml ? `<div class="flex flex-wrap gap-2 pt-2">${tagsHtml}</div>` : ''}
+
+          <div class="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-stone">
+            <div class="flex flex-wrap items-center gap-5 text-xs uppercase tracking-[0.14em]">
+              <button onclick="closeReader(); openEditor(null, '${b.id}')" class="text-charcoal underline hover:opacity-60 transition">Edit</button>
+              <button onclick="toggleFeature('${b.id}')" class="text-charcoal underline hover:opacity-60 transition">${b.featured ? 'Featured' : 'Feature'}</button>
+            </div>
+            <button onclick="deleteEntry('${b.id}')" class="text-xs uppercase tracking-[0.14em] text-emily underline hover:opacity-60 transition">Delete</button>
+          </div>
+        </div>`;
+
+      document.getElementById('reader-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeReader() {
+      document.getElementById('reader-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    // ---------- Editor Modal ----------
+    function setEditorAuthor(name) {
+      editorAuthor = name;
+      const eBtn = document.getElementById('pick-author-Emily');
+      const sBtn = document.getElementById('pick-author-Sofia');
+      eBtn.className = `px-5 py-2 border text-xs uppercase tracking-[0.14em] transition rounded-[2px] ${name === 'Emily' ? 'bg-emily text-ivory border-emily' : 'border-stone text-taupe hover:text-charcoal'}`;
+      sBtn.className = `px-5 py-2 border text-xs uppercase tracking-[0.14em] transition rounded-[2px] ${name === 'Sofia' ? 'bg-sofia text-ivory border-sofia' : 'border-stone text-taupe hover:text-charcoal'}`;
+      document.getElementById('editor-save-btn').textContent = `Publish as ${name} →`;
+    }
+
+    function renderClothPicker() {
+      document.getElementById('editor-cloth-picker').innerHTML = Object.entries(CLOTH_COLORS).map(([k, v]) => `
+        <button type="button" title="${v.label}" onclick="editorColor='${k}'; renderClothPicker(); updateEditorPreview();"
+          class="w-6 h-6 border transition ${editorColor === k ? 'border-charcoal scale-110' : 'border-stone opacity-80'}"
+          style="background:${v.bg}"></button>`).join('');
+    }
+
+    function updateEditorPreview() {
+      document.getElementById('editor-cover-preview').innerHTML = renderCover({
+        title: document.getElementById('f-title').value || 'Book Title',
+        author: document.getElementById('f-author').value || 'Author',
+        genre: document.getElementById('f-genre').value,
+        coverColor: editorColor,
+        coverUrl: document.getElementById('f-cover-url').value.trim(),
+      }, 'card');
+    }
+
+    function openEditor(presetAuthor = null, editId = null) {
+      document.getElementById('review-form').reset();
+      if (editId) {
+        const b = posts.find(p => p.id === editId);
+        if (!b) return;
+        document.getElementById('editor-heading').textContent = 'Edit Review';
+        document.getElementById('edit-id').value = b.id;
+        document.getElementById('f-title').value = b.title || '';
+        document.getElementById('f-author').value = b.author || '';
+        document.getElementById('f-genre').value = b.genre || 'Literary Fiction';
+        document.getElementById('f-status').value = b.status || 'Finished';
+        document.getElementById('f-rating').value = String(b.rating ?? 0);
+        document.getElementById('f-date').value = b.dateRead || '';
+        document.getElementById('f-pages').value = b.pages || '';
+        document.getElementById('f-cover-url').value = b.coverUrl || '';
+        document.getElementById('f-excerpt').value = b.excerpt || '';
+        document.getElementById('f-quote').value = b.quote || '';
+        document.getElementById('f-body').value = b.body || '';
+        document.getElementById('f-tags').value = (b.tags || []).join(', ');
+        document.getElementById('f-featured').checked = Boolean(b.featured);
+        editorColor = b.coverColor || 'forest';
+        setEditorAuthor(b.reviewer || 'Emily');
+      } else {
+        document.getElementById('editor-heading').textContent = 'Write a Review';
+        document.getElementById('edit-id').value = '';
+        document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('f-rating').value = '5';
+        const who = presetAuthor || ((currentView === 'sofia') ? 'Sofia' : 'Emily');
+        editorColor = who === 'Sofia' ? 'moss' : 'rosewood';
+        setEditorAuthor(who);
+      }
+      renderClothPicker();
+      updateEditorPreview();
+      document.getElementById('editor-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeEditor() {
+      document.getElementById('editor-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    // ---------- Customize Modal ----------
+    function openCustomizeModal() {
+      document.getElementById('s-title').value = settings.blogName;
+      document.getElementById('s-tagline').value = settings.tagline;
+      document.getElementById('s-goal').value = settings.yearlyGoal;
+      document.getElementById('s-hero-headline').value = settings.heroHeadline;
+      document.getElementById('s-hero-subtitle').value = settings.heroSubtitle;
+      document.getElementById('s-emily-bio').value = settings.bios.Emily;
+      document.getElementById('s-sofia-bio').value = settings.bios.Sofia;
+      document.getElementById('customize-modal').classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+
+    function closeCustomizeModal() {
+      document.getElementById('customize-modal').classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    }
+
+    function refreshCurrentView() {
+      if (currentView === 'home') renderHome();
+      else if (currentView === 'emily' || currentView === 'sofia') renderAuthorSection();
+      else if (currentView === 'reviews') renderArchive();
+      else renderBookshelf();
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      document.getElementById('toast-text').textContent = msg;
+      const t = document.getElementById('toast');
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeReader(); closeEditor(); closeCustomizeModal(); }
+    });
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
